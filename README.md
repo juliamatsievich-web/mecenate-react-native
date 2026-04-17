@@ -1,50 +1,92 @@
-# Welcome to your Expo app 👋
+# Mecenate Feed
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Тестовое мобильное приложение на `React Native + Expo` с экраном ленты публикаций (`Feed`), реализованным по макету из Figma и требованиям из задания.
 
-## Get started
+## Ссылки на задание
 
-1. Install dependencies
+- Google Doc / PDF с описанием задания: [Mec _ Test assignment _ 1](https://drive.google.com/file/d/1Z3oi5idcUNQ8Mu_td37w0GQAw_NhZ_bM/view)
+- Макет в Figma: [Test-Assignment--Copy-](https://www.figma.com/design/wnmjLmBYtwx0Rtvywa7Pru/Test-Assignment--Copy-?node-id=1-3265&p=f&t=UQtYd66W4Wbj3lXG-0)
 
-   ```bash
-   npm install
-   ```
+## Стек
 
-2. Start the app
+- `TypeScript`
+- `React Native`
+- `Expo` + `expo-router`
+- `@tanstack/react-query` для работы с серверными данными
+- `MobX` для состояния сессии и UI-флагов
+- `zod` для runtime-валидации API-ответов
 
-   ```bash
-   npx expo start
-   ```
+## Что сделано по заданию
 
-In the output, you'll find options to open the app in a
+- реализован экран ленты с рендерингом карточек постов через `FlatList`;
+- подключена загрузка данных из `GET /posts` с cursor-based pagination;
+- добавлен `pull-to-refresh` и подгрузка следующей страницы по скроллу;
+- реализованы состояния экрана: `loading`, `error`, `empty`, `content`;
+- добавлена обработка `paid`-контента: блюр обложки и заглушка вместо полного контента;
+- реализовано раскрытие текста поста по кнопке "Показать еще";
+- добавлено переключение лайка (`like/unlike`) с обновлением UI;
+- структура кода разделена по слоям (`shared`, `entities`, `features`, `screens`, `stores`);
+- оставлен опциональный моковый режим для отладки отдельных UI-сценариев и тестирования edge-case состояний.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Запуск проекта
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+1. Установить зависимости:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+2. Создать локальный `.env`:
 
-## Learn more
+```bash
+cp .env.example .env
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+3. Запустить проект:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm run start
+```
 
-## Join the community
+4. Открыть приложение:
+- `a` - Android emulator
+- `i` - iOS simulator (на macOS)
+- `w` - Web
+- или отсканировать QR-код в Expo Go
 
-Join our community of developers creating universal apps.
+## ENV переменные
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Пример находится в `.env.example`.
+
+- `EXPO_PUBLIC_API_BASE_URL` - базовый URL API (например, `https://k8s.mectest.ru/test-app`).
+- `EXPO_PUBLIC_AUTH_TOKEN` - токен авторизации для запросов.
+- `EXPO_PUBLIC_USE_MOCK_API` - `true/false`, использовать моковый источник данных.
+- `EXPO_PUBLIC_SIMULATE_FEED_ERROR` - `true/false`, принудительно симулировать ошибку загрузки.
+- `EXPO_PUBLIC_FEED_PAGE_SIZE` - размер страницы для пагинации.
+
+Текущая рабочая конфигурация проекта - с реальным API (`EXPO_PUBLIC_USE_MOCK_API=false`).
+Моковый режим (`EXPO_PUBLIC_USE_MOCK_API=true`) оставлен как опция только для локальной отладки UI и edge-case сценариев.
+
+## Архитектура
+
+```text
+src/
+  shared/
+  entities/
+  features/
+  screens/
+  stores/
+```
+
+- `React Query` отвечает за загрузку страниц ленты, курсоры и сетевые статусы.
+- `MobX` хранит `authToken` и UI-настройки экрана.
+- `entities/post/model/post.mapper.ts` преобразует DTO в UI-модель и вычисляет `isLocked`.
+- `shared/theme` содержит дизайн-токены (цвета, отступы, типографика, радиусы).
+
+## Полезные команды
+
+```bash
+npm run lint
+npm run test
+npm run test:watch
+```
